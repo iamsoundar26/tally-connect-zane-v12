@@ -1,0 +1,36 @@
+/* Version 11: the supplier check in the chat, and the page with every supplier. Uses the same tokens and type sizes as chat.css. */
+.btn.vlogin{display:none!important}.vpre .btn.vlogin{display:inline-flex!important}.vpre .manual,.vpre #mute{display:none!important}.vpre .hint{display:none}
+#vfErr{margin:8px 4px 0;font-size:14px;line-height:20px;color:#C51212}#vfErr:empty{display:none}
+/* first screen: the question and the one box sit together in the middle */
+.vopen #thread{flex:0 1 auto;margin-top:auto}.vopen #ask{margin:0 auto auto!important;padding-bottom:72px!important}.vopen #ask::before{display:none}
+.full.vopen #tin{padding-bottom:20px}.full .vh1{font-size:32px;line-height:40px;letter-spacing:-.02em;font-weight:600}
+.vopen .askrow{padding:8px 8px 8px 12px;border-radius:12px}.vopen #askIn{padding:10px 10px 8px}.vopen #mic{display:none}
+.vopen #send{display:flex;width:auto;height:44px;border-radius:8px;padding:0 20px;font-weight:500;font-size:16px}.vopen #send::before{content:"Check supplier"}.vopen #send .ic{display:none}
+.vpre #ask{display:flex;flex-direction:column}.vopen .chips{order:3;margin:16px 0 0;align-items:center}.chips span{font-size:14px;line-height:20px;color:var(--mut);margin-right:4px}
+.obturn>.vsay{color:var(--fg)!important}.obh.vbad{color:#C51212}
+.vcard,.vmsg{border:1px solid var(--inp);border-radius:12px;background:#fff}
+.vwho{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}.vwho b{font-size:16px;line-height:24px;font-weight:600}#ai .vwho small{font-size:14px;line-height:20px}
+.vtag{font-size:12px;line-height:16px;font-weight:500;padding:4px 8px;border-radius:6px;white-space:nowrap}.vtag.y{background:var(--okbg);color:#027500}.vtag.n{background:var(--badbg);color:#C51212}
+.vgrid{display:grid;grid-template-columns:62px repeat(6,1fr);gap:6px;padding:14px 18px 18px;align-items:center}.vgrid small{text-align:center}.vgrid .vl{text-align:left}
+.vc{height:40px;border-radius:6px;border:1px dashed var(--inp);display:grid;place-items:center;font-size:12px;font-weight:500}.vc i{font-style:normal;white-space:nowrap}.vc .ic{display:none}
+.vc.y{border:1px solid #BDE6BC;background:var(--okbg);color:#027500}.vc.n{border:1px solid #F3B9B9;background:var(--badbg);color:#C51212}.vc.fresh{animation:stamp .26s cubic-bezier(.2,1.4,.4,1)}
+@keyframes stamp{from{opacity:0;transform:scale(1.25)}}
+.vmsg{padding:14px 16px 16px;display:grid;gap:12px}.vmt{display:flex;justify-content:space-between;align-items:center;gap:12px}.vmt b{font-weight:600;font-size:14px}
+.vlang{display:flex;flex:none;border:1px solid var(--inp);border-radius:6px;overflow:hidden}.vlang button{height:32px;padding:0 12px;font-size:14px}.vlang [aria-pressed=true]{background:var(--sec);color:var(--p);font-weight:500}
+#w-web .vmsg textarea{width:100%;min-height:0;field-sizing:content;border:1px solid transparent;border-radius:8px;background:var(--acc);padding:12px 14px;font:inherit;font-size:14px;line-height:22px;color:var(--fg);resize:none;outline:0}#w-web .vmsg textarea:focus{border-color:var(--p);background:#fff}
+.vnum label{display:block;font-weight:500;margin-bottom:8px}.vnum>div{display:flex;gap:8px}#ai .vnum input{height:44px;font-size:16px;flex:1;min-width:0}.vnum .btn{height:44px!important}.vnum .obe:empty{display:none}
+.vback{display:block;margin:0 auto 0 0}
+/* every supplier */
+.sup{max-width:860px}.supbig{margin:28px 0 20px}.supbig b{display:block;font-size:48px;line-height:56px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.supbig span{font-size:16px;line-height:24px;color:var(--mut)}
+.supt{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}.supt th{font-size:12px;font-weight:500;color:var(--mut);text-align:left}.supt th,.supt td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line)}.supt .r{text-align:right;font-variant-numeric:tabular-nums}.supt td:last-child,.supt th:last-child{padding-right:0}.supt b{font-weight:500}.supt small{display:block;font-size:12px;line-height:16px;color:var(--mut)}
+.supm td{border:0;padding:4px 0 16px}tr:has(+.supm) td{border-bottom:0}.supok{display:flex;gap:10px;align-items:center;margin-top:18px;color:var(--mut)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* a real phone shows only the chat: no desktop, no browser frame */
+@media(max-width:600px){
+  .vpre .btn.vlogin{display:none!important}  /* the app itself does not work on a phone, so there is nothing to log in to */
+  .icons,#task,#w-web .chrome{display:none!important}#w-web{left:0!important;top:0!important;width:100%!important;height:100%!important;border:0;border-radius:0;box-shadow:none;animation:none}.win>#ai{top:0!important}#desk{background:#fff}body{height:100dvh}
+  .full .logo{font-size:14px!important;gap:8px!important}.full .vh1{font-size:28px;line-height:36px}.vopen #ask{padding-bottom:32px!important}.full .btn{height:44px}
+  .vopen .askrow{flex-direction:column;align-items:stretch;border:0;padding:0;box-shadow:none;gap:12px}.vopen #askIn{border:1px solid var(--inp)!important;border-radius:8px;padding:14px!important;flex:none}.vopen #askIn:focus{border-color:var(--p)!important}.vopen .askb{display:block}.vopen #send{width:100%;height:48px}.vopen .askrow:focus-within{box-shadow:none}
+  .chips span{width:100%}.chips button{height:44px}.vwho{padding:12px 14px;align-items:flex-start}.vgrid{padding:12px 14px 14px;gap:5px;grid-template-columns:54px repeat(6,1fr)}.vc i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.vc .ic{display:block}
+  .vlang button{height:44px}.vmsg .btn{flex:1}.vnum .btn{width:100%;flex:none}.vnum>div{flex-direction:column}#ai .vnum input{flex:none}.full .obturn .obq .btn{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){.vc.fresh{animation:none}}

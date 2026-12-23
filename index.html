@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zane onboarding v12 · AI Accountant</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400..700&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="eleven.css">
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="onboard.css">
+<link rel="stylesheet" href="chat.css">
+<link rel="stylesheet" href="beside.css">
+<link rel="stylesheet" href="value.css">
+<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="type.css">
+</head>
+<body>
+<div id="bar" hidden>
+  <b>Version 11</b><span class="view" role="group" aria-label="Show the design for"><button type="button" data-view="desk" aria-pressed="true">Desktop</button><button type="button" data-view="phone" aria-pressed="false">Mobile</button></span><span class="note">The demo uses sample data. Tally is simulated</span>
+  <span class="grp">
+  <label><input type="checkbox" id="sOff" checked> Tally connectivity off</label>
+  <label><input type="checkbox" id="sCo" checked> Company not open yet</label>
+  <label><input type="checkbox" id="sQ"> Another sync running</label>
+  <label><input type="checkbox" id="sMac"> Not on Windows</label>
+  <label>Tally port <input type="number" id="sPort" value="9090"></label>
+  </span>
+  <button data-a="skip">Skip to Tally</button>
+  <button data-a="skipBill">Skip to first bill</button>
+  <button data-a="voice">Voice</button>
+  <button data-a="moods">Moods</button>
+  <button data-a="logToggle">Tracking log</button>
+  <button data-a="reset">Restart</button>
+</div>
+<div id="main">
+  <div id="desk">
+    <div class="icons">
+      <button class="dicon" data-a="open" data-v="web"><i style="background:#fff;color:#1a73e8" id="icWeb"></i>Browser</button>
+      <button class="dicon" data-a="open" data-v="tally"><i style="background:#1d3f7c;color:#f7c531">T</i>TallyPrime</button>
+      <div id="conIcon"></div>
+    </div>
+    <div id="wins"></div>
+    <div id="task"></div>
+  </div>
+  <div id="dock"><aside id="ai" aria-label="Zane, your assistant">
+    <header><span class="fo logo"><img src="assets/favicon-light.svg" alt="">AI Accountant</span><button id="face" data-a="pat" aria-label="Say hello"></button><div class="id"><h3 id="aiTitle"></h3><div id="aiState" aria-live="polite"></div></div>
+      <button id="progBtn" data-a="pop" data-v="steps" aria-haspopup="true" aria-label="Progress"></button><button class="btn o fo manual" data-a="obManual">Set up manually</button><button class="btn o fo vlogin" data-a="vfLogin">Log in</button>
+      <button id="mute" class="iconb" data-a="mute"></button><button id="more" class="iconb" data-a="pop" data-v="more" aria-label="Voice settings" aria-haspopup="true"></button>
+      <div class="pop steps"><ol id="progList"></ol></div><div class="pop more"><button id="hands" data-a="hands" role="switch"><span>Hands-free<small>Keeps the mic on between questions</small></span><i></i></button><button data-a="sayList"><span>What can I say?<small>Things Zane understands</small></span></button><button data-a="reset"><span>Start again<small>Goes back to the first question</small></span></button></div></header>
+    <div id="thread" aria-live="polite"><div id="tin"></div></div>
+    <div id="ask"><div class="chips" id="chips"></div>
+      <div class="askrow"><textarea id="askIn" rows="1" aria-label="Ask Zane" placeholder="Ask Zane" autocomplete="off"></textarea>
+        <div class="askb"><button id="modeBtn" data-a="pop" data-v="mode" aria-haspopup="true"></button><div class="pop mode" id="seg" role="group" aria-label="How Zane helps"></div>
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button id="mic" aria-label="Talk to Zane"></button><button id="send" data-a="send" aria-label="Send"></button></div></div>
+      <p class="hint" id="hint"></p></div>
+  </aside></div>
+</div>
+<div id="spot"></div>
+<div id="sheet"></div><div id="log"></div><div id="toast"></div>
+
+<script src="live.js"></script>
+<script src="icons.js"></script>
+<script src="views.js"></script>
+<script src="bill.js"></script>
+<script>
+const FAST=new URLSearchParams(location.search).has('test');
+</script>
+<script src="character.js"></script>
+<script src="human-voice.js"></script>
+<script src="ear.js"></script>
+<script src="voice.js"></script>
+<script src="brain.js"></script>
+<script src="commands.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const Q=new URLSearchParams(location.search);
+const wait=ms=>new Promise(r=>setTimeout(r,FAST?Math.min(ms,30):ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S,run=0,z=10,t0;
+
+/* 22 Dec: the prototype starts at sign-up. The self-tests (?test) and a signed-in session (kept until Restart or ?fresh) skip it */
+const USER='zane.user.12';
+function startAs(){let u=null;try{sessionStorage.removeItem(USER);}catch(e){}   // 22 Dec: every load and refresh starts at sign-up
+  if(FAST||Q.has('test'))u={first:'Asha',last:'Rao',email:'asha@inter-test.in'};
+  if(!u)return {page:'login',ob:{...newOb(),dm:{...newDm()}}};
+  const name=[u.first,u.last].filter(Boolean).join(' ');return {page:'welcome',ob:{...newOb(),...u,name,biz:guessBiz(u.email||''),dm:{...newDm(),auth:true}}};}
+function fresh(){
+  const off=$('#sOff').checked, port=String($('#sPort').value||9000), shut=$('#sCo').checked;
+  return {run:++run,mode:null,focus:'web',wins:{web:{open:true,x:94,y:8},connector:{open:false,x:230,y:70},tally:{open:false,x:130,y:90},installer:{open:false,x:9999,y:150}},
+    ...startAs(),chatSetup:true,supOpen:-1,supDone:false,manual:false,settling:false,downloaded:false,install:-1,installed:false,
+    tally:{running:false,menu:null,cfg:false,acts:off?'None':'Both',port,seen:false,company:shut?null:'Inter Test'},
+    con:{tab:'status',field:'9000',tested:null,saved:false,signing:false},
+    voucherModal:false,vouchers:'1000',connected:false,sync:null,grants:{},chat:[],thinking:false,pats:0,log:[],docs:[],nextDoc:0,doc:null,upload:null,a2t:null,tab:'all',del:false,typing:'',vendors:[...VENDORS],queued:$('#sQ').checked};
+}
+function track(e){ if(!t0)t0=Date.now(); S.log.push([((Date.now()-t0)/1000).toFixed(0)+'s',S.mode||'—',e]); drawLog(); note(e); feel(e); }
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200);}
+
+/* ---------- next step: one definition drives both "guide me" and "do it for me" ---------- */
+function nextStep(){
+  const t=S.tally,c=S.con;
+  if(!S.downloaded) return {id:'download',plan:0,chat:true,user:true,target:'download',say:'Download the connector'};
+  if(!S.installed) return S.install<0?{id:'openfile',plan:0,user:true,chat:true,target:'open-file',say:'Open the downloaded file',win:'web'}:{wait:true,plan:0,say:'Installing the connector…'};
+  if(c.signing) return {wait:true,plan:0,say:'Signing you in…'};
+  if(S.sync){
+    if(S.sync.phase<4){
+      if(!t.running) return {id:'reopen',plan:6,target:'task-tally',say:'Sync is paused. Open Tally to continue',ask:'Tally is closed, so the sync is paused. May I open it?',yes:'Open Tally'};
+      if(!t.company) return companyStep(6);
+      return {wait:true,plan:6,say:S.sync.phase<0?'Waiting for Sample Traders to finish syncing. Yours starts automatically.':'Syncing. You can close the browser, but keep Tally open.'};
+    }
+    return supStep()||billStep();
+  }
+  if(!t.running) return {id:'opentally',plan:1,target:'task-tally',say:'Open TallyPrime',ask:'May I open TallyPrime?',yes:'Open Tally'};
+  if(!c.saved){
+    const manualNeedsPort=S.mode==='manual'&&!t.seen;
+    if(t.acts!=='Both'||manualNeedsPort||t.cfg){
+      const a=t.acts!=='Both'?{ask:'Tally’s connectivity is off. May I turn it on?',yes:'Turn it on',key:'conn'}:{};
+      const st=(id,target,say)=>({id,plan:2,win:'tally',target,say,...a});
+      if(t.cfg) return t.acts!=='Both'?st('both','tally-both','Set “TallyPrime acts as” to Both'):st('accept','tally-accept',`Note the port: ${t.port}. Then press Accept`);
+      if(t.menu==='connectivity') return st('cs','tally-cs','Open Client/Server configuration');
+      if(t.menu==='settings') return st('conn','tally-connectivity','Choose Connectivity');
+      if(t.menu==='help') return st('set','tally-settings','Choose Settings');
+      return st('help','tally-help','Click F1: Help');
+    }
+    if(c.tab!=='config') return {id:'tab',plan:3,win:'connector',target:'con-config',say:'Open Tally Configuration'};
+    if(c.field!==t.port) return {id:'port',plan:3,win:'connector',target:'con-port',type:t.port,say:`Type ${t.port} in Port`};
+    if(c.tested!==true) return {id:'test',plan:3,win:'connector',target:'con-test',say:'Test the connection'};
+    return {id:'save',plan:3,win:'connector',target:'con-save',say:'Save the configuration'};
+  }
+  if(!t.company) return companyStep(4);
+  return {id:'connect',plan:5,chat:true,user:true,target:'web-start',say:'Connect Inter Test'};
+}
+function companyStep(plan){
+  const t=S.tally, st=(id,target,say)=>({id,plan,win:'tally',target,say,key:'company',ask:'Which company should I open in Tally?',yes:'Inter Test'});
+  if(t.menu==='select') return st('pick','tally-co','Pick Inter Test');
+  if(t.menu==='company') return st('sel','tally-select','Choose Select');
+  return st('comp','tally-company','Click K: Company');
+}
+
+/* ---------- rendering (screens are in views.js) ---------- */
+const META={web:['Browser',1060,800],connector:['AI Accountant',780,540],tally:['TallyPrime',960,583],installer:['AI Accountant Connector Setup',390,190]};
+function render(){
+  stage();
+  const d=$('#desk'),solo=!['tally','connector','installer'].some(k=>S.wins[k]&&S.wins[k].open)&&!S.tally.running;d.classList.toggle('solo',solo);const W=d.clientWidth,H=d.clientHeight-(solo?0:44), box=$('#wins'),next=beside();
+  const wb=$('#w-web');if(wb&&wb._next!==next){if(wb._next!=null){wb.classList.add('glide');setTimeout(()=>{wb.classList.remove('glide');toEnd(true);},450);}wb._next=next;}
+  for(const k in META){
+    const w=S.wins[k];let el=$('#w-'+k);
+    if(!w.open){el&&el.remove();continue;}
+    let [title,mw,mh]=META[k];if(k==='web')mw=1500,mh=1100;const bx=next&&besideBox(k,W,H);let wd=Math.min(mw,bx?bx.w||bx.width:W-20),ht=Math.min(mh,bx?bx.h||bx.height:H-16);
+    if(k==='tally'){const top=bx?bx.h:H-16;ht=wd*827/1442+32;if(ht>top){ht=top;wd=(ht-32)*1442/827;}}
+    if(!el){el=document.createElement('div');el.className='win';el.id='w-'+k;el.dataset.win=k;box.appendChild(el);el.style.zIndex=++z;}
+    if(k==='web'&&!bx){el.style.cssText+=';left:0;top:0;width:'+W+'px;height:'+d.clientHeight+'px';el.classList.add('fullw');}else{if(k==='web')el.classList.remove('fullw');
+    el.style.width=wd+'px';el.style.height=ht+'px';el.style.left=(bx?bx.left??Math.max(8,Math.min(w.x,bx.w+8-wd)):Math.max(0,Math.min(w.x,W-wd-8)))+'px';el.style.top=(bx?bx.top??Math.max(6,Math.min(w.y,bx.h+8-ht)):Math.max(0,Math.min(w.y,H-ht-6)))+'px';}
+    const html=k==='web'?webHTML():`<div class="tbar">${title}${k==='installer'?'':`<button class="x" data-a="close" data-v="${k}" aria-label="Close ${title}">${ic('x',15)}</button>`}</div>`+(k==='connector'?conHTML():k==='tally'?tallyHTML():`<div class="body" style="padding:22px"><h3>Installing…</h3><div class="prog"><i style="width:${Math.max(0,S.install)}%"></i></div><p class="mut">No choices to make. It opens by itself when done.</p></div>`);
+    const v=k==='web'?el._v||(el._v=el.appendChild(Object.assign(document.createElement('div'),{className:'webview'}))):el;   // the chat sits next to the page, so a redraw never touches it
+    if(el._h!==html){const view=k==='web'?S.page+S.voucherModal+S.install+!!S.sync+S.connected+S.con.saved+S.doc+S.del+(S.upload?'u'+!!S.upload.files+!!S.upload.done:'')+(S.a2t?S.a2t.state:''):k,same=el._view===view,pct=v.querySelector('.prog i')?.style.width;el.classList.toggle('still',same);el._view=view;
+      const at=v.contains(document.activeElement)&&(document.activeElement.id||document.activeElement.dataset.g),car=at&&document.activeElement.selectionStart,sc=[...v.querySelectorAll('.body')].map(b=>same||!S.doc?b.scrollTop:0);v.innerHTML=el._h=html;v.querySelectorAll('.body').forEach((b,i)=>b.scrollTop=sc[i]||0);
+      if(at){const n=document.getElementById(at)||v.querySelector(`[data-g="${at}"]`);if(n&&n!==document.activeElement){n.focus({preventScroll:true});if(car!=null)try{n.setSelectionRange(car,car);}catch(e){}}}   // keep the keyboard where it was
+      slide(v.querySelector('.prog i'),pct);
+      if(k==='web'){const o=v.querySelector('.st.open'),p=v.querySelector('.page'),key=o?o.querySelector('h3').textContent+(S.sync?S.sync.phase>=4:''):'';
+        if(o&&p&&el._step!==key){el._step=key;if(o.previousElementSibling?.matches('.st'))p.scrollTop+=o.getBoundingClientRect().top-p.getBoundingClientRect().top-90;}}}
+  }
+  const tk=(k,l,c,bg)=>`<button class="tk ${S.wins[k].open||(k==='tally'&&S.tally.running)?'run':''} ${S.focus===k?'on':''}" data-a="open" data-v="${k}" data-g="task-${k}"><i style="background:${bg};color:#fff">${c}</i>${l}</button>`;
+  $('#task').innerHTML=`<span class="start"><i></i></span><span class="search">${ic('search',15)}Type here to search</span>${tk('web','Browser',ic('globe',14),'#1a73e8')}${tk('tally','TallyPrime','<span style="color:#f7c531">T</span>','#1d3f7c')}${S.installed?tk('connector','AIA Connector',LOGO_B,'#fff'):''}<div class="clock">${new Date().toTimeString().slice(0,5)}<br>${new Date().toLocaleDateString("en-GB").replace(/\//g,"-")}</div>`;
+  $('#conIcon').innerHTML=S.installed?`<button class="dicon" data-a="open" data-v="connector"><i style="background:#fff">${LOGO_B}</i>AIA Connector</button>`:'';
+  drawAI();
+}
+const CHIPS=[['Is my data safe?','What is the connector?'],['Is my data safe?'],['What is a port?','What does Both mean?'],['What is a port?'],['My company is missing'],['How many vouchers?','Is my data safe?'],['How long will it take?','Pause sync'],['Is my data safe?'],['Where does my bill go?'],['Where does my bill go?'],['What did you check?','Where does my bill go?'],['What changes in Tally?'],['What next?']];
+const setHTML=(el,h)=>{if(el._h===h)return false;el.innerHTML=el._h=h;return true;};  // unchanged parts keep focus and do not replay motion
+/* screens are redrawn as a whole, so carry the old bar width over and let it move */
+function slide(bar,from){if(!bar||!from||FAST)return;const to=bar.style.width;bar.style.width=from;void bar.offsetWidth;bar.style.width=to;}
+function drawLog(){$('#log').innerHTML=`<div class="row"><h2>Tracking log</h2><button class="btn o" data-a="logToggle">Close</button></div><p class="mut">What we would record to see where users stop.</p><table>${S.log.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>`;}
+
+/* ---------- actions ---------- */
+function focusWin(k){S.focus=k;const el=$('#w-'+k);if(el)el.style.zIndex=++z;}
+function show(k){const w=S.wins[k];w.open=true;if(k==='tally'&&!S.tally.running){S.tally.running=true;track('Tally opened');}render();focusWin(k);render();}
+const A={
+  open:v=>show(v),
+  close:v=>{S.wins[v].open=false;if(S.focus===v){const n=topWin()||'web';if(S.wins[n].open)focusWin(S.wins.web.open&&!beside()?'web':n);}if(v==='tally'){Object.assign(S.tally,{running:false,menu:null,cfg:false,company:null});delete S.grants.reopen;delete S.grants.opentally;track('Tally closed');}},
+  nextSt:()=>toast(S.downloaded?'Open the downloaded file to continue':'Download the connector first'),
+  invite:()=>toast('Invite sent to your accountant (simulated)'),
+  download:async()=>{if(S.downloaded)return;S.downloaded=true;track('Connector downloaded');},
+  openFile:async()=>{const id=S.run;S.install=0;show('installer');track('Installer opened');
+    for(let p=10;p<=100;p+=10){await wait(260);if(id!==S.run)return;S.install=p;render();} installed();},
+  mode:v=>{const first=!S.mode;S.mode=v;S.menu='';track((first?'Chose ':'Switched to ')+(v==='auto'?'“Do it for me”':'“Guide me”'));},
+  grant:v=>{S.grants[v]=true;track('Permission given: '+v);},
+  tab:v=>{S.con.tab=v;},
+  test:()=>{const c=S.con,t=S.tally;c.tested=t.running&&t.acts==='Both'&&c.field===t.port;track(c.tested?'Connection test passed':'Connection test failed on port '+c.field);},
+  save:()=>{const c=S.con,t=S.tally;if(!(t.running&&t.acts==='Both'&&c.field===t.port)){c.tested=false;return;}c.saved=true;c.tested=true;c.tab='status';track('Tally connected on port '+t.port);},
+  menu:v=>{S.tally.menu=S.tally.menu===v&&v!=='connectivity'?null:v;S.tally.cfg=false;},
+  cfg:()=>{S.tally.cfg=true;S.tally.seen=true;S.tally.menu=null;},
+  acts:v=>{S.tally.acts=v;if(v==='Both')track('Tally connectivity turned on');},
+  esc:()=>{S.tally.menu=null;S.tally.cfg=false;},
+  pause:()=>{S.sync.paused=!S.sync.paused;track(S.sync.paused?'Sync paused':'Sync resumed');},
+  cancelSync:()=>{S.sync=null;S.connected=false;track('Sync cancelled');S.chat=S.chat.filter(x=>x.ok!==STEPS[3][0]);if(S.chatSetup)S.chat.push({me:1,t:'Cancel sync'},{t:'I’ve stopped the sync. Nothing changed in Tally.'});},
+  accept:()=>{S.tally.cfg=false;},
+  company:()=>{S.tally.company='Inter Test';S.tally.menu=null;track('Company opened in Tally');},
+  webConnect:()=>{S.voucherModal=true;},
+  vBack:()=>{S.voucherModal=false;},
+  toWeb:()=>show('web'),
+  startSync:()=>{const v=+S.vouchers;if(!(v>=100&&v<=5000))return toast('Vouchers per request must be 100 to 5,000');
+    if(S.chatSetup)show('web');
+    S.voucherModal=false;S.connected=true;S.sync={phase:S.queued?-1:0,pct:4};track('Sync started, vouchers per request '+v);syncLoop();},
+  enter:()=>{S.page=homePage();track('Reached dashboard');},
+  q:v=>answer(v),
+  mute:()=>{const on=Voice.toggle();track(on?'Voice on':'Voice off');},
+  pop:v=>{S.menu=S.menu===v?'':v;},
+  pat:()=>{Pal.react('proud',1600);const t=['Hi! I’m right here.','That tickles.','Ready when you are.'][S.pats++%3];S.chat.push({t});Voice.say(t,false,'happy');$('#askIn').focus();},
+  hands:()=>{Voice.handsFree(!Voice.hands);track(Voice.hands?'Hands-free on':'Hands-free off');},
+  cYes:()=>{const r=settle(true);if(r){S.chat.push({t:r});Pal.react('happy');}},
+  cNo:()=>{S.chat.push({t:settle(false)});},
+  sayList:()=>{S.menu='';const s=$('#sheet');if(s.style.display==='flex'){s.style.display='none';return;}s.style.display='flex';
+    s.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="What you can say" style="width:min(560px,100%)"><header>What you can say<button data-a="sayList" class="close" aria-label="Close">${ic('x',18)}</button></header><div class="c says">${SAYLIST.map(x=>`<b>${x[0]}</b><span>${x[1]}</span>`).join('')}<p class="mut sm">You can type these too. I ask first before I change Tally, save, or start or cancel a sync.</p></div></div>`;},
+  list:()=>{S.list=!S.list;},
+  send:()=>{const i=$('#askIn'),v=i.value.trim();i.value='';i.focus();sendText(v);},
+  one:()=>doOne(),
+  sayAgain:()=>{Buddy.again();lastSaid='';},
+  moods:()=>{const s=$('#sheet');if(s.style.display==='flex'){s.style.display='none';return;}s.style.display='flex';
+    s.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Moods"><header>${NAME}’s moods<button data-a="moods" class="close" aria-label="Close">${ic('x',18)}</button></header><div class="c grid">${Object.keys(MOODS).map(m=>`<div>${palSVG().replace('class="pal"',`class="pal fixed" data-m="${m}"`)}<b>${m[0].toUpperCase()+m.slice(1)}</b><span class="mut sm">${MOODS[m][4]}</span></div>`).join('')}</div></div>`;
+    s.querySelectorAll('.pal').forEach(p=>Pal.set(p,p.dataset.m));},
+  logToggle:()=>{const l=$('#log');l.style.display=l.style.display==='block'?'none':'block';},
+  reset:()=>{forget();try{sessionStorage.removeItem(USER);}catch(e){}boot();},
+  skipBill:()=>{boot();Object.assign(S,{downloaded:true,installed:true,install:100,connected:true,sync:{phase:4,pct:100},page:'dash',mode:'manual',chatSetup:true,ob:demoOb()});ticks(5);Object.assign(S.con,{field:S.tally.port,tested:true,saved:true});Object.assign(S.tally,{running:true,seen:true,acts:'Both',company:'Inter Test'});S.wins.tally.open=true;track('Skipped to the first bill');render();focusWin('web');},
+  skip:()=>{boot();Object.assign(S,{page:'welcome',chatSetup:true,ob:demoOb(),mode:'auto',downloaded:true,installed:true,install:100});ticks(2);track('Skipped to Tally setup');}
+};
+function installed(){
+  const man=S.manual,id=S.run;S.installed=true;S.install=100;S.wins.installer.open=false;S.wins.connector.open=man;S.con.signing=true;S.chat.push({ok:STEPS[0][0]});
+  track('Connector installed, signed in with one-time code');render();focusWin(man?'connector':'web');render();
+  wait(man?1600:1100).then(()=>{if(id!==S.run)return;S.con.signing=false;S.chat.push({ok:STEPS[1][0],sub:'Signed in as '+myEmail()});Pal.react('happy',1500);if(man)focusWin('web');render();});
+}
+async function syncLoop(){
+  const id=S.run,y=S.sync,dead=()=>id!==S.run||y!==S.sync;
+  if(y.phase<0){await wait(5000);if(dead())return;y.phase=0;}
+  while(y.pct<100){await wait(420);if(dead())return;if(y.paused||!S.tally.running||!S.tally.company){render();continue;}
+    y.pct=Math.min(100,y.pct+4);y.phase=y.pct>=100?4:y.pct>=55?2:y.pct>=20?1:0;render();}
+  y.phase=4;track('Sync complete');focusWin('web');if(S.manual)toast('Sync complete. We would also email you.');render();
+}
+
+/* ---------- guide spotlight + autopilot ---------- */
+function targetEl(st){
+  if(!st||!st.target)return null;
+  if(st.win){
+    const w=$('#w-'+st.win);
+    if(!w||S.focus!==st.win&&!(beside(st)&&topWin()===st.win))return $(`[data-g="task-${st.win}"]`);
+  }
+  return $(`[data-g="${st.target}"]`);
+}
+let lastSaid='',since=0,nudged='';
+const stepKey=st=>S.run+S.mode+(st.id||'w'+st.plan)+(st.k||'')+(st.wait&&S.sync?S.sync.phase<0:'');
+const asking=()=>{const s=nextStep();return S.mode==='auto'&&s.ask&&!S.grants[s.key||s.id]?s:null;};
+function feel(e){                                // real events drive the feelings
+  if(/turned on|test passed|connected on port|Company opened|signed in|Bill read|Bill approved|Vendor added/.test(e))Pal.react('happy',1500);
+  if(/test failed/.test(e)){Pal.react('worry',3000);if(S.mode){const t='I couldn’t reach Tally. Let’s check the port together.';S.chat.push({t});Voice.say(t,false,'worry');}}
+  if(/Tally closed/.test(e))Pal.react('worry',2500);
+  if(/Sync complete/.test(e))Pal.react('proud',4000);
+  if(/Reached dashboard/.test(e)&&S.mode)Pal.react('proud',3000);
+  if(/value reached/.test(e)&&S.mode){Pal.react('proud',6000);confetti();}
+}
+function confetti(){if(FAST||matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<40;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${50+Math.random()*30-15}%;background:${['#3146B0','#3380FF','#FDC53A','#03A000'][i%4]};--x:${Math.random()*500-250}px;--r:${Math.random()*720}deg;animation-delay:${Math.random()*.3}s`;document.body.append(c);setTimeout(()=>c.remove(),2600);}}
+function baseMood(st){
+  if(Voice.listening)return'listen';if(S.confirm||asking())return'curious';if(st.done)return'proud';
+  if(st.id==='reopen'||S.con.tested===false)return'worry';
+  if(st.reading||st.sending)return'think';if(st.id==='fill')return'care';
+  if(st.wait)return S.sync&&S.sync.phase<4?'sleepy':'calm';
+  return nudged===stepKey(st)?'care':'point';
+}
+function drawFace(){
+  const st=nextStep(),t=Voice.listening?'Listening…':S.thinking?'Thinking…':S.confirm||asking()?'Waiting for your yes':st.done?'First bill done':st.reading?'Reading your bill':st.sending?'Sending it to Tally':S.mode==='auto'&&st.user?'Your turn':st.id==='reopen'?'Sync paused':st.wait&&S.sync&&S.sync.phase>=4?'Adding your file':st.wait&&!S.installed?'Waiting for the connector':st.wait?'Watching the sync':S.mode==='auto'&&!st.user?'Working on it':'Showing you the way';
+  if($('#aiState').textContent!==t)$('#aiState').textContent=t;
+  const b=$('#mute'),m=Voice.on?'Turn Zane’s voice off':'Turn Zane’s voice on';if(setHTML(b,ic(Voice.on?'volume-2':'volume-x',18))){b.title=m;b.setAttribute('aria-label',m);}
+  const li=Voice.listening;$('#hint').textContent=li?'Listening. I’ll stop when you pause.':Human.hears?'Click the mic to talk. It stays on this computer.':'Click the mic to talk. Speech is turned into text online.';$('#askIn').placeholder=li?'Listening…':vfHint()||(asksNow()?'Answer, or ask me anything':'Ask Zane');$('.askrow').classList.toggle('typing',!li&&!!$('#askIn').value);
+  $('#mic').classList.toggle('on',Voice.listening);$('#ai').classList.toggle('hearing',Voice.listening);$('#hands').classList.toggle('on',Voice.hands);$('#hands').setAttribute('aria-checked',Voice.hands);
+}
+function frame(){
+  if(!S.mode)return Buddy.hide();
+  const st=nextStep(),k=stepKey(st),q=asking();Pal.base(baseMood(st));drawFace();
+  if(k!==lastSaid&&!Voice.listening&&!S.thinking){            // speak once per step
+    const fresh=S.mode==='manual'||q||st.user;
+    if(fresh){Voice.say(q?st.ask:line(st),false,q?'curious':lineMood(st));lastSaid=k;}
+    else{lastSaid=k;if(S.phase!==st.plan){S.phase=st.plan;if(AUTO[st.plan])Voice.say(AUTO[st.plan],true,st.plan===7||st.plan===12?'proud':'point');}}
+    since=Date.now();
+  }
+  if(!S.wins.web.open&&(q||st.chat))return Buddy.point(S.run+'shut',()=>$('[data-g="task-web"]'),'I’m waiting in the browser. Open it here.',FAST);
+  if(S.doing||(S.mode==='auto'&&!st.user))return; // a step is being done, or autopilot drives the buddy
+  const el=!st.chat&&!S.bye&&targetEl(st);if(!el)return Buddy.hide();   // nothing to point at: Zane is in the chat
+  const g=el.dataset.g,swap=g.startsWith('task-')&&st.target!==g;
+  const text=swap?`First, switch to ${{web:'the browser',tally:'TallyPrime',connector:'the connector'}[st.win]} here.`:line(st);
+  Buddy.point(S.run+g+text,()=>$(`[data-g="${g}"]`),text,FAST);
+  if(!FAST&&!st.user&&!S.confirm&&nudged!==k&&Date.now()-since>14000&&!Voice.listening){nudged=k;track('Offered help at: '+st.say); // offer help once per step
+    Buddy.say('Take your time. Want a hand?','<button data-a="one">Do this one for me</button><button data-a="sayAgain">Say it again</button>');S.offered=k;Voice.say('Take your time. Want a hand?',true,'care');}
+}
+async function doOne(){const s=S;if(s.doing)return;s.doing=true;try{await oneStep();}finally{s.doing=false;}}
+async function oneStep(){                          // does a single step, then hands back
+  const st=nextStep(),el=targetEl(st);if(!el||st.wait||st.user){if(st.user){S.chat.push({t:(st.id==='openfile'?'Your browser keeps this click for you. I can take over after that.':'This one is your choice, so I’ll leave it to you.')});drawAI();}return;}
+  const g=el.dataset.g,id=S.run;track('Did one step for the user: '+st.say);
+  if(!await Buddy.drive(()=>$(`[data-g="${g}"]`),FAST)||id!==S.run)return;
+  await wait(250);const now=targetEl(nextStep());if(!now||now.dataset.g!==g)return;
+  if(st.type&&g===st.target){S.con.field=st.type;S.con.tested=null;render();}else now.click();
+}
+/* a click somewhere else inside the window she is pointing at */
+document.addEventListener('click',e=>{
+  if(!e.isTrusted||S.mode!=='manual')return;const st=nextStep(),el=targetEl(st),w=e.target.closest('.win');
+  if(!el||!w||!el.closest('.win')||w!==el.closest('.win')||el.contains(e.target)||e.target.closest('input,.tbar,#ai'))return;
+  const k=stepKey(st);setTimeout(()=>{if(stepKey(nextStep())!==k||!S.mode)return;Pal.react('care',1800);Buddy.say('Not that one. It’s right here.');track('Clicked elsewhere at: '+st.say);},60);
+},true);
+/* hold to talk: the button, or Option/Alt */
+Voice.onChange=()=>drawAI();Voice.onText=t=>{$('#askIn').value=t;};
+Voice.onHands=t=>asksNow()?sendText(t):heardHandsFree(t);
+Voice.onHeard=t=>{$('#askIn').value='';sendText(t);};
+Voice.onError=t=>{Pal.react('care',2500);if(asksNow())toast(t);else S.chat.push({t});drawAI();};
+const hold=()=>{if((S.mode||asksNow())&&!Voice.listening){track('Started talking');Voice.start();}};
+addEventListener('keydown',e=>{if(e.key==='Alt'&&!e.repeat&&webFront()&&(S.mode||asksNow())){e.preventDefault();hold();}});
+addEventListener('keyup',e=>{if(e.key==='Alt')Voice.stop();});
+addEventListener('blur',()=>Voice.stop());
+/* click: talk, and she stops by herself when you pause (or click again). Hold: talk until you let go. */
+let pressed=0;
+$('#mic').addEventListener('pointerdown',e=>{e.preventDefault();if(Voice.listening)return Voice.stop();pressed=Date.now();hold();});
+addEventListener('pointerup',()=>{if(pressed&&Date.now()-pressed>400)Voice.stop();pressed=0;});addEventListener('pointercancel',()=>{pressed=0;Voice.stop();});
+$('#mic').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();Voice.listening?Voice.stop():hold();}});
+async function autopilot(){
+  for(;;){
+    await wait(350);
+    if(S.mode!=='auto')continue;
+    const id=S.run,st=nextStep();
+    if(st.user)continue;
+    if(st.wait||st.done||(st.ask&&!S.grants[st.key||st.id])){if(S.wins.web.open)Buddy.hide();continue;}
+    const el=targetEl(st);if(!el)continue;
+    const g=el.dataset.g;
+    const landed=await Buddy.drive(()=>$(`[data-g="${g}"]`),FAST);
+    if(!landed||id!==S.run||S.mode!=='auto')continue;
+    await wait(250);if(id!==S.run||S.mode!=='auto')continue;
+    const now=targetEl(nextStep());if(!now||now.dataset.g!==g)continue;
+    if(st.type&&g===st.target){
+      for(let i=1;i<=st.type.length;i++){await wait(130);if(id!==S.run)break;S.con.field=st.type.slice(0,i);S.con.tested=null;render();}
+      if(id===S.run)track('Port '+st.type+' filled in by assistant');
+    } else now.click();
+  }
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const win=b.closest('.win');if(win&&b.dataset.a!=='close')focusWin(win.dataset.win);
+  A[b.dataset.a](b.dataset.v);
+  if(b.dataset.a!=='logToggle')render();
+});
+document.addEventListener('click',e=>{if(S.menu&&!e.target.closest('.pop,[data-a=pop]')){S.menu='';drawAI();}});
+document.addEventListener('input',e=>{
+  if(e.target.id==='vou'){S.vouchers=e.target.value;$('#vgo').disabled=!(+S.vouchers>=100&&+S.vouchers<=5000);}
+  if(e.target.id==='port'){S.con.field=e.target.value.trim();S.con.tested=null;}
+});
+document.addEventListener('keydown',e=>{if(e.target.id==='askIn'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();const v=e.target.value.trim();if(v){e.target.value='';sendText(v);}}});
+const shutSheet=()=>{$('#sheet').style.display='none';};
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')shutSheet();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(S.menu){S.menu='';drawAI();return;}if($('#sheet').style.display==='flex')shutSheet();else if(S.voucherModal){A.vBack();render();}else if(S.del||(S.upload&&(!S.upload.files||S.upload.done))||S.a2t){if(S.del)S.del=false;else if(S.upload)S.upload=null;else A.a2tClose();render();}});
+document.addEventListener('mousedown',e=>{
+  const w=e.target.closest('.win');if(!w)return;const k=w.dataset.win;
+  if(S.focus!==k){S.focus=k;w.style.zIndex=++z;}
+  if(!e.target.closest('.tbar')||e.target.closest('button'))return;
+  const sx=e.clientX-w.offsetLeft,sy=e.clientY-w.offsetTop;
+  const mv=m=>{S.wins[k].x=Math.max(0,m.clientX-sx);S.wins[k].y=Math.max(0,m.clientY-sy);w.style.left=S.wins[k].x+'px';w.style.top=S.wins[k].y+'px';};
+  const up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up);};
+  addEventListener('mousemove',mv);addEventListener('mouseup',up);
+});
+['sOff','sCo','sQ','sPort'].forEach(i=>$('#'+i).addEventListener('change',boot));
+addEventListener('resize',()=>render());
+function boot(){Voice.handsFree(false);Voice.cancel();Voice.hush();lastSaid=nudged='';$('#aiTitle').textContent=NAME;if(!$('#face').firstChild)$('#face').innerHTML=palSVG();$('#more').innerHTML=ic('sliders-horizontal',17);$('#mic').innerHTML=ic('mic',16);$('#send').innerHTML=ic('arrow-right',16);$('#icWeb').innerHTML=ic('globe',24);S=fresh();t0=0;z=10;$('#wins').innerHTML='';$('#dock').append(AI);AI.classList.remove('full');$('#tin').innerHTML='';$('#toast').style.display='none';render();focusWin('web');track('Opened the chat');render();}
+if(FAST)document.head.insertAdjacentHTML('beforeend','<style>*{animation:none!important;transition:none!important}</style>');
+</script>
+<script src="onboard.js"></script>
+<script src="chat.js"></script>
+<script src="beside.js"></script>
+<script src="value.js"></script>
+<script src="demo.js"></script>
+<script src="mob.js"></script>
+<script>
+voiceActions();billActions();forget();boot();   // no resume: a refresh always starts again at sign-up
+Human.check().then(()=>{if(Human.connected&&!FAST)Human.prepare(voiceLines());});
+setInterval(frame,120);
+autopilot();
+
+/* the toggle at the top: the same prototype on a computer, or at phone width in a frame (?view=phone opens it there) */
+if(Q.has('controls')&&!PHONE){$('#bar').hidden=false;render();}   // 22 Dec: no prototype bar; add ?controls to get it back for testing
+/* 22 Dec: Desktop / Mobile switch, a small pill at the bottom left. Mobile shows the same prototype in a phone frame */
+(()=>{if(PHONE||FAST)return;const K='zane.view.12';
+  const tg=document.createElement('div');tg.id='vtog';tg.setAttribute('role','group');tg.setAttribute('aria-label','Show the design for');
+  tg.innerHTML=`<button type="button" data-view="desk" aria-pressed="true">${ic('monitor',14)}Desktop</button><button type="button" data-view="phone" aria-pressed="false">${ic('smartphone',14)}Mobile</button>`;document.body.append(tg);
+  const set=v=>{document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));let p=$('#pview');
+    if(v==='phone'){if(!p){p=document.createElement('div');p.id='pview';
+      p.innerHTML='<div class="devw"><div class="dev"><i class="db b1"></i><i class="db b2"></i><i class="db b3"></i><i class="db b4"></i><div class="dscr"><div class="dsb"><span class="dt">9:41</span><span class="isl"></span><span class="dic"><svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 2.2c2.4 0 4.6.9 6.3 2.5l1.2-1.3A10.7 10.7 0 0 0 8 .4 10.7 10.7 0 0 0 .5 3.4l1.2 1.3A9 9 0 0 1 8 2.2Zm0 3.6c1.4 0 2.7.5 3.7 1.4l1.2-1.3A7.2 7.2 0 0 0 8 4a7.2 7.2 0 0 0-4.9 1.9l1.2 1.3c1-.9 2.3-1.4 3.7-1.4Zm0 3.6c.5 0 .9.2 1.2.5L8 11.2 6.8 9.9c.3-.3.7-.5 1.2-.5Z"/></svg><span class="bat"><i></i></span></span></div><iframe title="AI Accountant on a phone" src="index.html?phone"></iframe><span class="dhome"></span></div></div></div><div class="pside"><h2>On a phone</h2><p>It opens on Log in, with Continue with WhatsApp first. After a short loading screen, Zane shows the same three choices and the same demo on sample data, as cards in the chat.</p><p>After the demo, Zane says plainly that Tally is set up on a computer. On the phone the user can send one bill on WhatsApp, then pick how to finish on the computer: get the link, get a reminder, or scan a code if they are at the computer now.</p><button type="button" class="btn o">Start the phone again</button></div>';
+      document.body.append(p);const fit=()=>{const k=Math.min(1,(innerHeight-48)/872,(innerWidth-48)/430);p.style.setProperty('--k',k.toFixed(3));};fit();addEventListener('resize',fit);p.querySelector('.pside .btn').onclick=()=>{p.querySelector('iframe').src='index.html?phone';};}else p.querySelector('iframe').src='index.html?phone';p.hidden=false;}
+    else if(p)p.hidden=true;
+    try{sessionStorage.setItem(K,v);}catch(e){}};
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)set(b.dataset.view);});
+  let v=Q.get('view');if(!v)try{v=sessionStorage.getItem(K);}catch(e){}if(v==='phone')set('phone');})();
+
+/* self test: ?test=auto|manual[&stop=N] walks the whole flow and writes the result to <pre id="result"> */
+if(FAST)(async()=>{
+  const mode=Q.get('test'),stop=+(Q.get('stop')||999);let n=0,miss=0;
+  const tap=async q=>{for(let i=0;i<100;i++){const b=$(q);if(b&&!S.ob.busy){b.click();return;}await wait(30);}miss++;};
+  for(const q of [...(Q.get('goal')?['[data-a=dmGoal][data-v='+Q.get('goal')+']','[data-a=dmWhere][data-v=here]']:['[data-a=dmGoal][data-v=bills]','[data-a=dmWhere][data-v=here]']),'[data-a=download]'])await tap(q);
+  if(mode==='manual')A.mode('manual');
+  while(n<stop&&miss<80){
+    await wait(30);const st=nextStep();if(st.done)break;
+    if(st.wait){continue;}
+    if(st.id==='suppliers'){A.supFirst();render();await wait(30);A.supNext();render();n++;continue;}
+    if(mode==='auto'){
+      if(st.ask&&!S.grants[st.key||st.id]){A.grant(st.key||st.id);render();n++;continue;}
+      if(st.user){const el=targetEl(st);if(st.id==='pickbill'){A.sample();n++;}else if(el){el.click();n++;}else miss++;}
+      continue;
+    }
+    const el=targetEl(st);if(!el){miss++;continue;}
+    n++;if(st.id==='pickbill')A.sample();else if(el.dataset.g==='con-port'){S.con.field=st.type;render();}else el.click();
+  }
+  await wait(30);for(let i=0;i<20;i++)await wait(30);
+  const te=targetEl(nextStep()),sp=$('#spot').getBoundingClientRect(),tr=te&&te.getBoundingClientRect();
+  const gap=tr&&mode==='manual'&&stop<999?Math.round(Math.abs(sp.top+4-tr.top)+Math.abs(sp.left+4-tr.left)):null;
+  const p=document.createElement('pre');p.id='result';p.style.display='none';p.textContent=JSON.stringify({gap,vh:innerHeight,mode,done:!!nextStep().done,steps:n,miss,last:nextStep().say,bill:S.docs.map(d=>[d.vendor,d.no,sum(d).total,d.sync,d.ms|0]),events:S.log.map(r=>r[2])});document.body.appendChild(p);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+/* Zane's panel. One column, flat rows, hairlines.
+   Type: 14 for steps and chat, 12 for support text. The current step is 600. Side margin 20. */
+#ai{width:360px;flex:none;display:none;flex-direction:column;min-height:0;background:var(--section);border-left:1px solid var(--line);font-size:14px;line-height:22px}
+#ai small,#ai .mut.sm{font-size:12px;line-height:16px;color:var(--mut)}
+
+/* who */
+#ai header{position:relative;flex:none;height:64px;display:flex;align-items:center;gap:2px;padding:0 12px 0 20px}
+#face{width:32px;height:32px;flex:none;border-radius:8px}.id{flex:1;min-width:0;margin-left:10px}.id h3{font-size:14px;line-height:20px;font-weight:600}#aiState{font-size:12px;line-height:16px;color:var(--mut)}
+.iconb{width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;color:#4B4B52}.iconb:hover,[data-menu=more] #more{background:var(--sec);color:var(--fg)}
+.link{color:var(--mut);font-weight:400;font-size:12px;border-radius:4px}.link:hover{color:var(--fg)}
+
+/* menus */
+.pop{display:none;position:absolute;z-index:5;width:268px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px #1010121f;padding:4px;animation:rise .14s cubic-bezier(.23,1,.32,1)}
+.pop.more{right:12px;top:56px}.pop.mode{left:-1px;bottom:44px}[data-menu=more] .pop.more,[data-menu=mode] .pop.mode{display:block}
+.pop button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:9px 12px;border-radius:6px;font-size:14px;line-height:20px}.pop button:hover{background:var(--acc)}.pop small{display:block}
+#hands i{width:32px;height:18px;border-radius:99px;background:#C4C4CA;position:relative;flex:none;transition:background .15s}#hands i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}#hands.on i{background:var(--done)}#hands.on i::after{transform:translateX(14px)}
+
+.acts2,.cf{display:flex;gap:8px;margin-top:12px}.acts2 .btn,.cf .btn{height:34px;font-size:14px;padding:0 13px}
+/* conversation */
+.say{max-width:100%;text-wrap:pretty}.say+.say:not(.me){margin-top:-4px}
+.say.me{align-self:flex-end;max-width:82%;background:var(--sec);border-radius:8px;padding:8px 14px}
+.say.new{animation:rise .2s cubic-bezier(.23,1,.32,1)}@keyframes rise{from{opacity:0;transform:translateY(4px)}}
+.think{align-self:flex-start;color:transparent;background:linear-gradient(90deg,#8C8C94 35%,#D3D3D8 50%,#8C8C94 65%) 100%/300% 100%;background-clip:text;-webkit-background-clip:text;animation:shine 1.6s linear infinite}@keyframes shine{to{background-position:0 0}}
+
+/* message box: one round button, mic when empty, send when typing */
+#ask{flex:none;margin-top:auto;padding:12px 16px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chips:empty{display:none}
+.chips button{height:32px;padding:0 12px;border:1px solid var(--inp);border-radius:99px;background:#fff;font-size:12px}.chips button:hover{background:var(--acc)}
+.askrow{border:1px solid var(--inp);border-radius:8px;background:#fff;padding:6px;box-shadow:0 1px 3px #1010120a;transition:border-color .12s}.askrow:focus-within{border-color:#8C8C94}
+#askIn{display:block;border:0;box-shadow:none;width:100%;resize:none;padding:8px 10px 6px;font-size:14px;line-height:22px;field-sizing:content;max-height:132px;background:none}#askIn::placeholder{color:var(--mut)}
+.askb{position:relative;display:flex;align-items:center;gap:8px}
+#modeBtn{margin-right:auto;display:flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:6px;font-size:12px;color:#4B4B52}#modeBtn:hover,[data-menu=mode] #modeBtn{background:var(--acc);color:var(--fg)}
+#mic,#send{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:var(--p);color:#fff;touch-action:none;transition:transform .12s}#mic:hover,#send:hover{background:var(--ph)}#mic:active,#send:active{transform:scale(.94)}
+#send{display:none}#send .ic{transform:rotate(-90deg)}.typing #send{display:flex}.typing #mic{display:none}
+#mic.on{background:var(--guide);animation:hear 1.4s ease-out infinite}@keyframes hear{from{box-shadow:0 0 0 0 #2f6fe880}to{box-shadow:0 0 0 10px #2f6fe800}}
+.wave{display:none;gap:3px;align-items:center;height:18px}.hearing .wave{display:flex}.wave i{width:3px;height:6px;border-radius:3px;background:var(--guide);animation:wave .9s ease-in-out infinite}.wave i:nth-child(2){animation-delay:.12s}.wave i:nth-child(3){animation-delay:.24s}.wave i:nth-child(4){animation-delay:.36s}.wave i:nth-child(5){animation-delay:.48s}@keyframes wave{50%{height:18px}}
+.hint{font-size:12px;line-height:16px;color:var(--mut);text-align:center;margin-top:10px}
+
+@media(max-height:760px){#ai header{height:56px}.ckr{padding:9px 0}.ckr.c{padding:11px 0 12px}.subs{gap:5px;margin-top:10px}#ask{padding:8px 16px 10px}.hint{margin-top:7px}}
+@media(max-width:900px){#ai{width:100%;flex:0 0 58%;border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){.think,.wave i,#mic.on,.pop,.now,.say.new{animation:none}.wave i:nth-child(odd){height:14px}}
+#toMan[hidden]{display:none}

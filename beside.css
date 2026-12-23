@@ -1,0 +1,10 @@
+/* the chat is part of the browser: the whole page, a side panel in the product, or the whole narrow browser next to Tally */
+#dock{display:none}.webview{flex:1;min-height:0;display:flex;flex-direction:column}
+.win>#ai{position:absolute;left:0;right:0;top:38px;bottom:0;width:auto;height:auto;transition:left .46s cubic-bezier(.32,.72,0,1)}.win>#ai:not(.full){left:calc(100% - 380px);border-left:1px solid var(--line)}
+.win.sided .webview>:last-child{margin-right:380px}
+.win.glide{transition:left .4s cubic-bezier(.32,.72,0,1),top .4s cubic-bezier(.32,.72,0,1),width .4s cubic-bezier(.32,.72,0,1),height .4s cubic-bezier(.32,.72,0,1)}
+@media(max-width:900px){.win>#ai:not(.full){left:0;top:auto;height:58%;border-left:0;border-top:1px solid var(--line)}.win.sided .webview>:last-child{margin:0 0 58vh}#ai:not(.full) .hint{display:none}}
+.win>#ai.zbeside:not(.full){left:0;top:38px;height:auto;border:0;background:#fff}#ai.zbeside.zsetup .manual{display:inline-flex;height:36px}
+@media(max-width:900px){#ai.zbeside #progBtn,#ai.zbeside .chips{display:none}#ai.zbeside #tin{padding-top:8px}#ai.zbeside .lrows li{padding:5px 0}}
+@media(prefers-reduced-motion:reduce){.win>#ai,.win.glide{transition:none}}
+#ai.zbeside.zsetup .id{min-width:0}#ai.zbeside.zsetup #aiState{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

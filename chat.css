@@ -1,0 +1,67 @@
+/* One chat, two sizes: .full inside the browser, docked beside Tally and the app. */
+#ai{display:flex;flex:1 1 auto;max-width:none;min-width:0;width:100%;height:100%;border:0;background:var(--section);position:relative}#ai.full{background:#fff}
+#ai>header{height:auto;min-height:56px;flex-wrap:wrap;padding:10px 12px 0 20px;gap:2px}#ai.full>header{height:56px;padding:0 16px 0 20px;gap:8px;flex-wrap:nowrap}
+.fo{display:none}.full .fo{display:inline-flex}.full #face,.full .id{display:none}.full .logo{margin-right:auto}
+/* progress: one line, opens to the full list */
+#progBtn{order:9;width:calc(100% + 20px);margin:8px -8px 8px -12px;display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:14px}#progBtn:hover{border-color:var(--inp)}
+#progBtn{white-space:nowrap}#progBtn b{font-weight:500}#progBtn span:not(.vh2){margin-left:auto;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}#progBtn>.ic{color:var(--mut)}
+.full #progBtn{order:0;width:auto;margin:0;height:36px;border-color:transparent}.full #progBtn span:not(.vh2){margin-left:4px}.full #progBtn:hover{background:var(--acc)}
+.pop.steps{left:8px;right:8px;top:104px;width:auto;padding:4px 16px}.full .pop.steps{left:auto;right:150px;top:50px;width:300px}[data-menu=steps] .pop.steps{display:block}
+#progList{list-style:none}#progList li{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:14px;line-height:20px}#progList li:first-child{border:0}#progList .c{font-weight:600}
+.full .pop.more{top:50px}.asks #modeBtn,.asks #hands{display:none}.asks .askb{justify-content:flex-end}
+
+/* thread */
+#thread{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;position:relative}
+#tin{width:min(600px,100% - 112px);margin:0 auto;padding:24px 0 28px;display:flex;flex-direction:column;gap:24px;font-size:14px;line-height:22px}#ai:not(.full) #tin{width:auto;padding:12px 20px 20px;gap:18px}
+#ai small{font-size:12px;line-height:16px;color:var(--mut);display:block}
+.obturn.new{animation:rise .28s cubic-bezier(.23,1,.32,1)}.obturn:not(.now)>.obt{color:var(--mut)}.obturn.now>.obt{color:var(--fg)}
+#ai:not(.full) .obturn{gap:10px}#ai:not(.full) .obface{display:none}#ai:not(.full) .obh{font-size:16px;line-height:24px}#ai:not(.full) .oblead{margin-bottom:-6px}
+#ai:not(.full) .obturn.now:not(:first-child){border-top:1px solid var(--line);padding-top:16px}
+.obturn>.say.think{align-self:flex-start}.say+.say:not(.me){margin-top:0}.obturn>.say:not(.me,.think){color:var(--fg)}
+.did{flex-direction:row!important;gap:10px!important;align-items:flex-start}.did .ck{margin-top:2px}.did b{font-weight:500}.did+.did{margin-top:-10px}#ai:not(.full) .did+.did{margin-top:-6px}
+.lrows{list-style:none;margin:0;padding:0}.lrows li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);color:var(--fg)}.lrows li:last-child{border-bottom:1px solid var(--line)}.lrows .ck{margin-top:2px}.lrows div{flex:1;min-width:0}.lrows b{font-weight:400}.lrows .doing b{font-weight:500}.lrows .later b{color:var(--mut)}
+#ai .prog{height:4px;margin-top:8px}.obturn>.prog{margin-top:0!important}
+.cocard{border:1px solid var(--line);border-radius:8px;background:#fff;padding:14px 16px;display:grid;gap:6px}.coname{display:flex;gap:12px;align-items:center;padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid var(--line)}.coname b{font-weight:600;display:block}.coname .ic{color:#4B4B52}.cocard label{font-weight:500}#vou{width:160px;height:36px}
+#ai input{border-color:var(--inp);border-radius:6px}#ai input:focus{border-color:var(--p);box-shadow:0 0 0 1px var(--p)}#ai .chk{list-style:none;display:grid;gap:8px;margin:0;padding:0}#ai .chk li{display:flex;gap:8px;line-height:20px}#ai .chk .ic{margin-top:3px}#ai .acts2{margin-top:0}
+.full #ask{width:min(632px,100% - 80px);margin:0 auto;padding:8px 0 14px}
+@media(max-width:760px){.full .logo{font-size:0;gap:0}#tin{width:calc(100% - 40px)}.obface{position:static}.full .manual{display:none}.full .pop.steps{right:12px}}
+@media(max-height:760px){#tin{padding-top:12px;gap:18px}.lrows li{padding:7px 0}.full .hint{display:none}}
+@media(prefers-reduced-motion:reduce){.obturn.new{animation:none}}
+#progBtn[hidden]{display:none}
+.obstep{font-size:12px;line-height:16px;color:var(--mut);margin-bottom:-10px}#ai:not(.full) .obstep{margin-bottom:-6px}#ai:not(.full) .lrows li{padding:7px 0}
+
+/* ---------- type, header and message box (17 Dec 2026) ----------
+   Four sizes, all from the app: 24 the live question (16 in the side panel) · 16 what is said and chosen (14 in the panel) · 14 buttons, ticks, rows · 12 support text.
+   Three weights: 600 the live question, 500 things to click, 400 everything else. Everything sits on one 640 column. */
+#ai{--bg:#fff;background:var(--bg)}
+#tin{width:min(640px,100% - 112px);padding:calc(var(--hh,56px) + 28px) 0 44px;gap:28px}#ai:not(.full) #tin{padding:calc(var(--hh,112px) + 16px) 20px 36px;gap:20px}
+.full .obt,.full .say{font-size:16px;line-height:24px}.full .obh{font-size:24px;line-height:32px;letter-spacing:-.01em}.full .obturn{gap:16px}.full .oblead{margin-bottom:-8px}
+.full .obo b{font-size:16px;line-height:24px}.obo .ic{width:20px;height:20px}.full .obo button{gap:14px;padding:13px 18px;min-height:52px}
+.full .obo button:hover{background:var(--acc);border-color:var(--p)}
+.full .obface{left:-56px;top:-6px}
+.full .say.me{padding:8px 16px}.obturn>.say.me{align-self:flex-end}
+#tin .did b,#tin .lrows b{font-weight:400}#tin .lrows .doing b{font-weight:500}.did,.lrows{line-height:20px}.lrows .ck,.did .ck{margin-top:1px}.lrows li,.did{gap:10px!important}
+.did+.did{margin-top:-14px}#ai:not(.full) .did+.did{margin-top:-8px}
+.obstep{margin-bottom:-12px!important}#ai:not(.full) .obstep{margin-bottom:-8px!important}
+.full .btn{height:40px;padding:0 18px}.full>header .btn{height:36px;padding:0 14px}
+.full .obs{font-size:14px;line-height:20px}.full .obs .ic{margin-top:3px}#tin .obf{display:grid;gap:12px}#obCa{height:44px;font-size:16px;padding:0 14px;width:100%}
+
+/* the header stays; the chat fades out under it, and again above the message box */
+#ai>header{position:absolute;left:0;right:0;top:0;z-index:4;background:none}
+#ai>header::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;bottom:-28px;pointer-events:none;background:linear-gradient(to bottom,var(--bg) calc(100% - 44px),#ffffffe6 calc(100% - 32px),#ffffff8c calc(100% - 16px),#fff0)}
+#ask{position:relative;z-index:3;background:var(--bg)}
+#ask::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:32px;pointer-events:none;background:linear-gradient(to top,var(--bg),#ffffffb3 45%,#fff0)}
+#thread{scrollbar-width:thin;scrollbar-color:#D5D7E4 transparent}
+#ai.zbeside.zsetup #aiState{display:none}
+
+/* message box: on the same column as the chat; blue only when there is something to send */
+.full #ask{width:min(640px,100% - 80px);padding:4px 0 14px}
+.askrow{border-radius:12px;padding:6px 6px 6px 8px;box-shadow:0 2px 8px #3146b00d}.askrow:hover{border-color:#9DA9EC}.askrow:focus-within{border-color:var(--p);box-shadow:0 0 0 3px #3146b01f}
+#ai #askIn,#ai #askIn:focus{border:0;box-shadow:none;outline:0}.full #askIn{font-size:16px;line-height:24px}
+.asks .askrow{display:flex;align-items:flex-end;gap:8px}.asks #askIn{flex:1;min-width:0;padding:7px 10px 5px}.asks .askb{flex:none}
+#mic,#send{width:36px;height:36px}#mic{background:var(--acc);color:var(--p)}#mic:hover{background:var(--sec)}#mic.on{background:var(--guide);color:#fff}
+#modeBtn{font-size:14px;line-height:20px;font-weight:500;padding:0 8px 0 10px}
+.chips{gap:8px;margin-bottom:12px}.chips button{font-size:14px;line-height:20px;height:34px;padding:0 14px;color:#4B4B52}.chips button:hover{color:var(--p);border-color:var(--p)}
+@media(max-height:760px){#tin{padding-top:calc(var(--hh,56px) + 12px);gap:20px}.full .obh{font-size:20px;line-height:28px}.full .obturn{gap:12px}.full .obo button{min-height:46px;padding:9px 16px}}
+@media(max-width:760px){#tin{width:calc(100% - 40px)}.full #ask{width:calc(100% - 40px)}.full .obface{position:static}}
+@media(min-width:561px) and (max-width:760px){.full .manual{display:inline-flex}.full .pop.steps{right:12px}}

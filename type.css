@@ -1,0 +1,88 @@
+/* Chat type scale, 22 Dec 2026. Follows the shadcn chat pattern Soundar shared (Message, Bubble, Trace, InputGroup):
+   one body size (14/22), headings only a step up, muted meta text at 12/16, 24px between messages, 12px inside one.
+   Loaded last, so it wins over chat.css, onboard.css and demo.css. The panel beside the chat keeps its own sizes. */
+:root{--t-body:14px;--t-lh:22px;--t-meta:12px;--t-mlh:16px;--t-h:16px;--t-hlh:24px}
+
+/* messages */
+#ai #tin{gap:24px;font-size:var(--t-body);line-height:var(--t-lh)}
+#ai .obturn{gap:12px}
+#ai .obt,#ai .say{font-size:var(--t-body);line-height:var(--t-lh)}
+#ai .obt b{font-weight:600}
+#ai .obh{font-size:var(--t-h);line-height:var(--t-hlh);font-weight:600;letter-spacing:0}
+#ai .obh.vh1{font-size:18px;line-height:28px;font-weight:600}          /* the first screen, like an empty-state title */
+#ai .oblead{margin-bottom:-8px}
+#ai .obstep{font-size:var(--t-meta);line-height:var(--t-mlh);margin-bottom:-8px!important}
+#ai .mut.sm,#ai .sm.mut{font-size:var(--t-meta);line-height:var(--t-mlh)}
+@media(max-height:760px){#ai .obh{font-size:var(--t-h);line-height:var(--t-hlh)}#ai .obh.vh1{font-size:18px;line-height:28px}}
+
+/* the user's message: a muted bubble on the right */
+#ai .say.me{font-size:var(--t-body);line-height:var(--t-lh);padding:8px 14px;border-radius:18px;background:var(--sec);color:var(--fg)}
+#ai .obsaid{gap:8px}#ai .obsaid .link{font-size:var(--t-meta);color:var(--mut);padding:4px 6px}
+#ai .say.think{font-size:var(--t-body);color:var(--mut)}
+
+/* Zane's face, smaller, beside the message */
+#ai .obface{width:28px;height:28px;left:-44px;top:-2px}
+
+/* choices and buttons */
+#ai .obo{gap:8px}
+#ai .obo button{min-height:44px;padding:10px 14px;gap:10px;border-radius:8px}
+#ai .obo b{font-size:var(--t-body);line-height:20px;font-weight:500}
+#ai .obo .ic{width:16px;height:16px}
+#ai #tin .btn{height:36px;padding:0 14px;font-size:var(--t-body);font-weight:500;border-radius:6px;gap:8px}
+#ai #tin .btn .ic{width:16px;height:16px}
+#ai .obq{gap:8px}
+
+/* the step list, like a Trace: icon, title, one muted line; opens for detail */
+#ai .dmline{gap:2px}
+#ai .dmlh{padding:6px 8px;margin:0 -8px;gap:10px}
+#ai .dmline b{font-size:var(--t-body);line-height:20px;font-weight:500}
+#ai .dmline small{font-size:var(--t-meta);line-height:var(--t-mlh);margin-top:2px}
+#ai .dmline li.y>.dmlh b{color:var(--fg)}
+#ai .dmsub{gap:6px;margin:2px 0 6px 17px;padding-left:16px}
+#ai .dmsub li{font-size:13px;line-height:20px}
+#ai .dmsub small{font-size:var(--t-meta);line-height:var(--t-mlh)}
+#ai .did b{font-size:var(--t-body);line-height:20px}#ai .did small{font-size:var(--t-meta);line-height:var(--t-mlh)}
+
+/* cards inside a message: one title size, one line size */
+#ai .dmres,#ai .jstat,#ai .jcard,#ai .dmsech{padding:12px 14px}
+#ai .dmres b,#ai .jstat b,#ai .jcard b,#ai .dmst1 b,#ai .jprev b{font-size:var(--t-body);line-height:20px;font-weight:600}
+#ai .dmres small,#ai .jstat small,#ai .jcard small,#ai .dmst1 small{font-size:var(--t-meta);line-height:var(--t-mlh)}
+#ai .dmshield,#ai .jdot{width:32px;height:32px;border-radius:8px}
+#ai .dmsafe{font-size:var(--t-meta);line-height:var(--t-mlh)}#ai .dmsafe .ic{margin-top:1px}
+#ai .dmtile b{font-size:13px;line-height:20px}#ai .dmtile small{font-size:var(--t-meta);line-height:var(--t-mlh)}
+#ai .jcode b{font-size:15px}#ai .jcode small{font-size:var(--t-meta)}
+#ai .jprev p{font-size:13px;line-height:20px}#ai .jprev>small{font-size:11px}
+#ai .obsteps{font-size:var(--t-meta);line-height:var(--t-mlh)}
+#ai #tin input:not([type=checkbox]):not([type=file]),#ai #obCa{height:40px;font-size:var(--t-body)}
+#ai .jtimes button{font-size:13px;padding:5px 12px}
+
+/* the input, like an InputGroup: text on top, the buttons on a row underneath */
+#ai .askrow{border-radius:12px;padding:8px}
+#ai.asks .askrow,.asks .askrow{flex-direction:column;align-items:stretch;gap:4px}
+#ai #askIn{font-size:var(--t-body);line-height:var(--t-lh);min-height:44px;padding:4px 6px}
+.asks .askb{justify-content:flex-end}
+#ai .chips button{font-size:13px;height:32px;padding:0 12px}
+#dmbar{font-size:var(--t-meta)}
+
+/* phone: same scale, but the input stays at 16px so iPhone doesn't zoom in */
+@media(max-width:600px){#ai #askIn{font-size:16px}#ai .obface{width:32px;height:32px}}
+#ai #askIn{min-height:32px}#ai .askrow{padding:8px 8px 6px}
+/* phone stage cards: same scale as the rest of the chat */
+#ai .dmsh b{font-size:var(--t-body);line-height:20px;font-weight:600}
+#ai .dmsh span{font-size:var(--t-meta)}
+#ai .dmst>ul{font-size:var(--t-body);line-height:20px}
+#ai .dmst li small{font-size:var(--t-meta);line-height:var(--t-mlh)}
+#ai .obs{font-size:var(--t-meta);line-height:var(--t-mlh)}
+/* finished steps: one line that opens, like a Trace row */
+#ai .did:has(.didd){display:block}
+.didd{width:100%}.didd>summary{list-style:none;display:flex;align-items:flex-start;gap:10px;cursor:pointer;border-radius:8px;padding:4px 8px;margin:-4px -8px}
+.didd>summary::-webkit-details-marker{display:none}.didd>summary:hover{background:var(--acc)}
+.didd>summary>div{flex:1;min-width:0}.didd>summary b{display:block;font-weight:500;font-size:var(--t-body);line-height:20px}.didd>summary small{display:block;color:var(--mut);font-size:var(--t-meta);line-height:var(--t-mlh)}
+.didd>summary>.ic{margin-top:4px;color:var(--mut);transition:transform .2s}.didd[open]>summary>.ic{transform:rotate(180deg)}
+.didd>summary .ck{margin-top:1px;flex:none}
+.didd>p{margin:6px 0 4px 28px;padding-left:12px;border-left:2px solid var(--sec);color:#4A4A4A;font-size:13px;line-height:20px}
+
+/* the result: three ticks you can read at a glance */
+.dmdone{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dmdone li{display:flex;gap:8px;align-items:flex-start;font-size:var(--t-body);line-height:20px;color:var(--fg)}.dmdone .ic{flex:none;margin-top:2px;color:var(--ok)}
+

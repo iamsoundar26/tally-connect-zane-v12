@@ -1,0 +1,52 @@
+/* Sign up and the setup chat. Same type and colours as the panel, because it is the same assistant.
+   One 600px column. The question is 20, the rest 14, support text 12. */
+.obp{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;font-size:14px;line-height:22px}
+.obp small,.obp .mut.sm{font-size:12px;line-height:16px;color:var(--mut)}
+
+/* log in and sign up: copied from the app (new-auth-layout, login-in, sign-up, auth-field) */
+.au{flex:1;min-height:0;display:grid;grid-template-columns:47.5fr 52.5fr;background:#fff;font-size:14px;line-height:20px;container-type:size}
+.aul{position:relative;overflow:hidden;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 0,#E1E2F6,#ECEFF8 65%)}
+.aul::before,.aul::after{content:"";position:absolute;border:1.5px solid #D9DCF5;pointer-events:none}.aul::before{width:320px;height:320px;border-radius:50%;left:-140px;top:18%}.aul::after{width:320px;height:260px;border-radius:48px;left:70%;top:90%;box-shadow:120px -420px 0 -1.5px #E9ECF8,120px -420px 0 0 #D9DCF5}
+.aul>*{position:relative;z-index:1}.aul h2{font-size:32px;line-height:38px;font-weight:700;text-align:center;width:320px;text-wrap:balance}
+.tst{width:100%;height:152px;margin-top:80px}.tst figure{position:absolute;left:calc(50% - 130px);top:0;width:260px;height:152px;padding:20px;border-radius:16px;border:1px solid var(--inp);background:#fff;box-shadow:0 6px 16px #3146b026;display:flex;flex-direction:column;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .4s,border-color .4s}
+.tst figure>.ic{color:#A9A9B2;flex:none}.tst blockquote{margin-top:10px;font-size:12px;line-height:16px;color:var(--fg)}.tst figcaption{margin-top:auto;display:flex;justify-content:space-between;align-items:center}.tst b{display:block;font-size:10px;line-height:13px;font-weight:400;color:var(--p)}.tst small{font-size:10px;line-height:13px;color:var(--mut)}.tst span{display:flex;color:#F09A0A;gap:0}
+[data-n="0"] [data-i="1"],[data-n="1"] [data-i="2"],[data-n="2"] [data-i="0"]{transform:translateX(284px) scale(.97);opacity:.72;border-color:transparent}[data-n="0"] [data-i="2"],[data-n="1"] [data-i="0"],[data-n="2"] [data-i="1"]{transform:translateX(-284px) scale(.97);opacity:.72;border-color:transparent}
+.tdots{display:flex;margin:44px 0 22px}.tdots button{height:24px;padding:8px 4px}.tdots button::before{content:"";display:block;width:8px;height:8px;border-radius:8px;background:#D5D8E8;transition:width .3s,background .3s}[data-n="0"] [data-t="0"]::before,[data-n="1"] [data-t="1"]::before,[data-n="2"] [data-t="2"]::before{width:24px;background:var(--p)}
+.aul dl{width:min(460px,100% - 48px);display:grid;grid-template-columns:repeat(3,1fr);padding:16px 0 12px;border:1px solid #fff;border-radius:16px;background:#ffffff99}.aul dl div{display:flex;flex-direction:column-reverse;text-align:center}.aul dl div+div{border-left:1px solid #E3E5F0}.aul dd{font-size:24px;line-height:28px;color:var(--p);margin:0}.aul dt{font-size:12px;line-height:18px;color:var(--fg)}
+.aur{overflow:auto;display:flex;padding:40px}.auf{width:100%;max-width:436px;margin:auto}.auf h1{font-size:24px;line-height:32px;font-weight:600}.auf h1+p{margin-top:16px;line-height:24px}.auf,.auf .mut{color:#545454}.auf h1,.auf label{color:var(--fg)}
+.auf form{margin-top:24px;display:grid;gap:16px}.au2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.af{min-width:0}.af>div:first-child{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}.af label,.terms label{font-weight:500}.req::before{content:"* ";color:var(--bad)}
+.afi{position:relative}.afi>.ic{position:absolute;left:9px;top:11px;color:#545454;pointer-events:none}#w-web .afi input{height:36px;padding:0 12px 0 32px;border-radius:6px;font-size:14px}#w-web .afi input::placeholder{color:#54545480}#w-web .afi input[type=password],#w-web .afi .pw{padding-right:36px}#w-web .afi [aria-invalid=true]{border-color:var(--bad)}
+.eye{position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#545454}
+.af .obe{margin-top:4px;font-size:12px;line-height:16px}.af .obe:empty{display:none}
+.str{margin-top:8px}.str:empty{display:none}.str div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.str i{height:4px;border-radius:4px;background:var(--sec)}.str p{display:flex;gap:8px;align-items:center;font-size:12px;line-height:16px;margin-top:8px}
+.s1{--sc:var(--bad)}.s2x{--sc:#CA3500}.s3{--sc:var(--ok)}.str .on{background:var(--sc)}.str p,.strl{color:var(--sc)}
+.terms{display:flex;align-items:center;gap:8px;margin-top:8px}#w-web .terms input{width:16px;height:16px;padding:0;flex:none;accent-color:var(--p);margin:0}.auf .terms label{font-weight:400;color:#545454}.lk{color:var(--p);border-radius:3px}.lk:hover{text-decoration:underline}.fp{justify-self:end;font-size:12px;font-weight:500;margin-top:8px}
+.auf .btn{height:36px;width:100%}.or{display:flex;align-items:center;gap:8px;margin:24px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:#E8E8EF}
+.sso{display:grid;grid-template-columns:1fr 1fr;gap:16px}.auf .sso .btn{border-color:#E8E8EF;gap:8px;height:40px;min-width:0;padding:0 6px;color:#545454;font-weight:400;box-shadow:none}.sso .btn:hover{color:var(--p)}.sso span{overflow:hidden;text-overflow:ellipsis}
+.alt{text-align:center;font-size:12px;margin-top:24px}.alt b{font-weight:600}.proto{text-align:center;font-size:12px;line-height:16px;color:var(--mut);margin-top:20px;padding-top:12px;border-top:1px dashed var(--line)}
+.opening{text-align:center;display:grid;gap:28px;justify-items:center}.opening h1{font-size:20px;line-height:28px}.opening h1+p{margin-top:8px}.dotx{display:flex;gap:8px}.dotx i{width:9px;height:9px;border-radius:50%;background:var(--p);animation:blink 1.1s infinite}.dotx i:nth-child(2){animation-delay:.15s}.dotx i:nth-child(n+3){background:var(--inp)}
+.opening ul{list-style:none;width:100%;text-align:left;background:#F6F7FF;border-radius:6px;padding:14px;display:grid;gap:6px}
+@container (max-width:900px){.aul{display:none}.aur{grid-column:1/-1;padding:32px 20px}}
+@container (max-width:440px){.au2,.sso{grid-template-columns:1fr;gap:12px}}
+@container (max-height:700px){.aur{padding:16px 40px}.tst{margin-top:36px}.tdots{margin:20px 0 12px}.auf form{margin-top:16px;gap:12px}.or{margin:14px 0}.alt{margin-top:14px}.proto{margin-top:10px;padding-top:8px}.terms,.fp{margin-top:0}}
+.btn.xl{height:40px;font-size:14px;padding:0 18px}
+.obe{color:var(--bad);font-size:12px;line-height:16px;margin-top:6px}
+.btn.xl{height:40px;font-size:14px;padding:0 18px}.su .link{align-self:center;padding:4px 8px}.su>.mut.sm{text-align:center;text-wrap:balance}
+
+/* the chat */
+.obturn{position:relative;display:flex;flex-direction:column;gap:14px}.obturn>*{flex:none}.obturn.new{animation:rise .24s cubic-bezier(.23,1,.32,1)}
+.obface{position:absolute;left:-54px;top:-8px;width:40px;height:40px}
+.obt{text-wrap:pretty}.oblead{margin-bottom:-8px}.obh{font-size:20px;line-height:28px;font-weight:600;text-wrap:balance}.obturn:not([aria-current])>.obt{color:var(--mut)}
+.obsaid{display:flex;justify-content:flex-end;align-items:center;gap:12px}.obsaid .say.me{max-width:80%}.obturn>.say.me{align-self:flex-end}.obturn .think{align-self:flex-start}
+.obsaid .link{padding:6px}
+.obq{display:flex;flex-wrap:wrap;gap:8px}
+.obo{display:grid;gap:8px}.obo button{display:flex;align-items:center;gap:12px;text-align:left;min-height:56px;padding:12px 16px;border:1px solid var(--inp);border-radius:8px;background:#fff;box-shadow:var(--lift);transition:background .12s,border-color .12s,transform .12s}.obo button:hover{background:var(--section);border-color:#A9A9B2}.obo button:active{transform:scale(.985)}.obo .ic{color:#4B4B52;flex:none}.obo b{font-weight:500}.obo small{display:block}.obo em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut)}
+.obs{display:flex;gap:8px;font-size:12px;line-height:16px;color:var(--mut)}.obs .ic{color:var(--ok);flex:none;margin-top:1px}
+/* the way back from the manual steps */
+.tochat{height:32px;gap:8px;padding:0 12px 0 8px}.obmini{width:22px;height:22px;flex:none}.setup .lrows small{font-size:12px;line-height:18px;color:var(--mut);display:block;margin-top:2px}
+.af label i{font-style:normal;font-weight:400;color:var(--mut)}
+/* sign up, left side: the chat that comes next */
+.pv{width:min(340px,100% - 48px);margin-top:48px;padding:20px;border:1px solid var(--inp);border-radius:16px;background:#fff;box-shadow:0 6px 16px #3146b026;display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:20px}
+.pvq{display:flex;gap:12px}.pvq span{width:36px;height:36px;flex:none}.pva{align-self:flex-end;background:var(--sec);border-radius:8px;padding:8px 14px}.pv ol{list-style:none;margin:0;padding:0}.pv li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.pv li:last-child{padding-bottom:0}.pvn{margin-top:20px;font-size:12px;line-height:16px;color:#545454}
+@container (max-height:700px){.pv{margin-top:24px;padding:16px;gap:12px}.pv li{padding:7px 0}.pvn{margin-top:12px}}
